@@ -1,0 +1,184 @@
+# 🛡️ MRakshak — Smart AI-Powered Suspicious Message & UPI Scam Awareness Inbox
+
+> **VIDYUTH 1.0 – Build with AI | Google Tools (FinTech Track — Topic #5)**  
+> *Turning passive "SPAM" tags into active, vernacular cyber literacy for everyday Indian digital payment users.*
+
+[![Built with Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini%20API-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Designed with Google Stitch](https://img.shields.io/badge/UI-Google%20Stitch-34A853?style=for-the-badge&logo=google&logoColor=white)](https://stitch.withgoogle.com/)
+[![Next.js 15](https://img.shields.io/badge/Framework-Next.js%2015-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+
+> ⚠️ **Safety & Compliance Disclaimer:**  
+> MRakshak is an **AI-assisted educational awareness tool — not guaranteed fraud detection**. To strictly protect user privacy and comply with hackathon safety guidelines, this prototype operates exclusively on **100% synthetic dummy financial data** with zero real banking credentials, OTPs, or personal PII.
+
+---
+
+## 📌 Overview & Problem Statement
+
+Every year, Indian citizens lose over **₹10,000+ crore** to UPI and SMS cyber fraud—ranging from fake bank KYC suspension threats and electricity disconnection scams to malicious UPI collect QR codes.
+
+Existing carrier spam filters and caller-ID apps fall short for three critical reasons:
+1. **The Context Void:** A generic `"SPAM"` label does not explain *why* a message is dangerous or expose the psychological trick being used.
+2. **Cognitive Panic:** Fraudsters manufacture artificial urgency (e.g., *"Account blocked in 15 minutes"*) to rush students and parents into clicking before thinking.
+3. **Multi-Channel & Language Barriers:** Traditional SMS filters cannot inspect forwarded WhatsApp screenshots or UPI QR codes, and English-only security alerts leave **85% of regional-language users** unprotected.
+
+**MRakshak** solves this by reimagining the mobile messaging inbox as an intelligent, trilingual safety companion that inspects incoming messages, links, phone numbers, screenshots, and QR codes—explaining red flags in plain **English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी)** before a user clicks or pays.
+
+---
+
+## ⚡ Core Innovation: 2-Stage Gemini AI Pipeline
+
+To prevent inbox lag while still delivering deep forensic analysis, MRakshak separates inference into a **2-Stage Gemini Pipeline** with adaptive routing:
+
+```text
+┌───────────────────────────┐
+│  Incoming SMS / Simulator │  (Dummy Indian Scam Presets or Custom Input)
+└─────────────┬─────────────┘
+              │
+              ▼
+┌───────────────────────────┐
+│  STAGE 1: <1s Triage      │  Model: gemini-3.5-flash-lite
+│  (/api/triage)            │  • Scans Sender ID + Headline on arrival
+└─────────────┬─────────────┘  • Assigns Safe / Caution / High Risk badge
+              │
+              ├───► [Blocked Domain?] ──► Auto-Quarantined Instantly
+              │
+              ▼
+┌───────────────────────────┐
+│  STAGE 2: Deep Forensics  │  Model: gemini-3.8-flash (Structured JSON + Vision)
+│  (/api/analyze)           │  • Fast-tracks High Risk alerts; double-checks Safe flags
+└─────────────┬─────────────┘  • Extracts 0–100 Risk Score, Red Flags & Safe Next Steps
+              │
+              ▼
+┌───────────────────────────┐
+│  Vernacular & Action UX   │  Model: gemini-3.8-flash (/api/translate)
+│  (Client Threat Report)   │  • 1-tap English | ಕನ್ನಡ | हिन्दी translation
+└───────────────────────────┘  • 1930 Cyber Helpline & Sanchar Saathi Chakshu links
+```
+
+### Engineering Resilience & Reliability
+* **Deterministic JSON Schemas:** Prompted at low temperature (`0.1`) to guarantee structured risk scores, red-flag lists, and action steps without UI parsing crashes.
+* **Automatic 3-Model Failover:** Gracefully handles high-demand API spikes (`503` / `429`) by automatically falling back across `gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`.
+* **Adaptive Verification:** High-risk messages fast-track forensic breakdown for immediate blocking, while `Safe`-tagged messages still undergo deep verification so subtle social engineering never slips through.
+
+---
+
+## ✨ Key Features
+
+* **📥 Protected Messages Inbox & Live Attack Simulator:**
+  * Clean mobile-first inbox with **All**, **Flagged**, and **Safe** filter pills, sender search, and `LocalStorage` persistence.
+  * **`+ Simulate SMS`** modal with 1-click Indian scam presets (Fake SBI KYC, UPI Refund Trap, Electricity Disconnection, Genuine Bank Alert) plus custom sender/message injection.
+* **🔍 Forensic Threat Analysis Report:**
+  * Displays a **0–100 threat score**, `"High Risk Indicators Detected"` status banner, exact psychological red flags, and actionable safe next steps.
+  * Direct guidance and dialing shortcuts for India's **National Cyber Crime Helpline (`1930`)** and DoT's **Sanchar Saathi Chakshu** portal.
+* **🌐 On-Demand Vernacular Translation (`English | ಕನ್ನಡ | हिन्दी`):**
+  * Instantly translates the AI risk explanation, red flags, and safety checklist into Kannada or Hindi so parents and senior citizens can understand threats independently.
+* **📷 5-Channel Multimodal Quick Scanner:**
+  * Inspects **Text**, **URLs**, **Phone Numbers**, **Chat Screenshots**, and **UPI QR Codes** using client-side `jsQR` decoding paired with **Gemini Vision** (including an HTTP-compatible camera capture fallback).
+* **🚫 Persistent Domain Quarantine:**
+  * Tapping **Block & Quarantine** saves malicious sender IDs and domains locally, automatically intercepting any future simulated messages from that domain.
+
+---
+
+## 🛠️ Google-First Tech Stack & Build Process
+
+MRakshak was architected, designed, and built using **exclusively Google AI tools**:
+
+| Layer | Technology / Tool | Role in MRakshak |
+| :--- | :--- | :--- |
+| **UI / UX Design** | **Google Stitch** | Generated the *"Warm Protective AI"* mobile interface, traffic-light risk cards, and screen flows. |
+| **AI Prototyping** | **Google AI Studio** | Tested multimodal prompts, refined system instructions, and validated deterministic JSON schemas. |
+| **AI Inference** | **Google Gemini API** | Powers Stage 1 triage (`gemini-3.5-flash-lite`), Stage 2 forensics & vision (`gemini-3.8-flash`), and failover (`gemini-3.1-flash-lite`). |
+| **IDE & Full-Stack Build** | **Google Antigravity IDE** | Built and debugged the Next.js 15 TypeScript application, serverless API routes, domain quarantine, and PPT automation. |
+| **Frontend Framework** | **Next.js 15, React 19, Tailwind CSS** | Mobile-first responsive frame, state persistence, and `jsQR` QR decoding. |
+
+---
+
+## 📂 Project Structure
+
+```text
+mrakshak-ai/
+├── app/
+│   ├── api/
+│   │   ├── triage/route.ts        # Stage 1 sub-second headline & sender classification
+│   │   ├── analyze/route.ts       # Stage 2 structured JSON forensics & multimodal scan
+│   │   └── translate/route.ts     # On-demand English / Kannada / Hindi translation
+│   ├── globals.css                # "Warm Protective AI" theme tokens & styling
+│   ├── layout.tsx                 # Root mobile-first viewport layout
+│   └── page.tsx                   # Main application shell & navigation
+├── components/                    # Inbox, Simulator Modal, Threat Report & Quick Scanner UI
+├── public/                        # Static icons & sample assets
+├── .env.local                     # Local server-side environment variables (gitignored)
+├── .gitignore                     # Excludes .env*, node_modules, and .next
+├── package.json                   # Project dependencies & scripts
+└── README.md                      # Project documentation
+```
+
+### Security Architecture
+* **Zero Exposed API Keys:** `GEMINI_API_KEY` is stored strictly in server-side `.env.local` and accessed only inside Next.js App Router API handlers (`app/api/*`). No API keys are ever bundled into client-side JavaScript.
+
+---
+
+## 🚀 Local Setup & Installation
+
+Follow these steps to run MRakshak locally:
+
+### 1. Prerequisites
+* **Node.js** `v18.18+` or `v20+`
+* A valid **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/api-keys)
+
+### 2. Clone the Repository
+```bash
+git clone https://github.com/chandanshettyeng-jpg/mrakshak-ai.git
+cd mrakshak-ai
+```
+
+### 3. Install Dependencies
+```bash
+npm install
+```
+
+### 4. Configure Environment Variables
+Create a file named `.env.local` in the root directory and add your Gemini API key:
+```env
+GEMINI_API_KEY=your_google_gemini_api_key_here
+```
+
+### 5. Start the Development Server
+```bash
+npm run dev
+```
+Open **[http://localhost:3000](http://localhost:3000)** in your browser to interact with the mobile app preview.
+
+---
+
+## 🗺️ Prototype Status & Future Roadmap
+
+### ✅ Completed in Current Prototype
+* Mobile-first Smart Inbox with traffic-light risk badges, search, and `LocalStorage` persistence.
+* Live `+ Simulate SMS` Attack Simulator with realistic Indian scam presets and custom inputs.
+* 2-Stage Gemini AI Pipeline (`gemini-3.5-flash-lite` + `gemini-3.8-flash`) with 3-model failover.
+* Multimodal Quick Scanner supporting pasted text, URLs, phone numbers, screenshots, and UPI QR codes.
+* One-tap **English | ಕನ್ನಡ | हिन्दी** report translation and persistent Domain Quarantine.
+
+### 🔭 Planned Production Roadmap
+1. **Native Android `ROLE_SMS` Integration:** Connect our decoupled serverless `/api/triage` endpoint to an Android `BroadcastReceiver` to inspect incoming carrier SMS *before* the user taps the notification.
+2. **Call Guardian:** Extend multimodal Gemini audio processing to flag real-time "Digital Arrest" and fake bank KYC voice scams during live calls.
+3. **Family Shield Loop:** Automatically notify a trusted family member via WhatsApp or push alert whenever an elderly parent receives a critical-risk UPI scam (`>85/100`).
+4. **Crowdsourced Threat Radar & Chakshu API:** Aggregate anonymized scam domains and malicious UPI handles in **Firebase Firestore** for community-wide blocking and 1-click reporting to DoT's **Sanchar Saathi Chakshu**.
+
+### ⚠️ Known Current Limitations
+* **Simulated SMS Inbox:** Runs as a browser-based simulator rather than intercepting live carrier SMS to strictly adhere to hackathon dummy-data and zero-PII rules.
+* **Advisory Outputs:** AI risk scores and red-flag explanations are designed to educate and assist user judgment, not replace official bank verification.
+
+---
+
+## 🤝 AI Assistance Disclosure
+
+In accordance with **VIDYUTH 1.0** guidelines:
+* **AI-Assisted Generation:** Initial UI mockups were generated using **Google Stitch**, boilerplate Next.js scaffolding and prompt schemas were prototyped in **Google AI Studio**, and runtime threat analysis/translations are powered by the **Google Gemini API**.
+* **Team Engineering & Verification:** Our team architected the 2-stage triage-to-forensics routing logic, secured all backend `/api/*` routes with server-side environment variables, implemented persistent domain quarantine and 3-model failover resilience, debugged scanner endpoints in **Google Antigravity IDE**, and manually verified all scam scenarios and Kannada/Hindi translations.
+
+---
+
+*Built for **VIDYUTH 1.0 – Build with AI | Google Tools**.*
