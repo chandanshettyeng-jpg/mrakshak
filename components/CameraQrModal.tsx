@@ -121,9 +121,11 @@ export default function CameraQrModal({
 
     try {
       // Check if navigator.mediaDevices exists
+      if (typeof window === 'undefined') return;
+
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error(
-          'Live video stream requires HTTPS on mobile browsers. Use "Open Phone Camera" below to snap and scan directly!'
+          'INSECURE_OR_UNSUPPORTED: Live streaming video requires HTTPS or localhost. On mobile phones over local Wi-Fi, tap "Snap with Phone Camera" below.'
         );
       }
 
@@ -153,16 +155,53 @@ export default function CameraQrModal({
       }
 
       setHasCamera(true);
-    } catch (err) {
+      setCameraError(null);
+    } catch (err: any) {
       console.warn('Camera access failed:', err);
       setHasCamera(false);
-      setCameraError(
-        err instanceof Error
-          ? err.message
-          : 'Could not access device camera. Please check permissions.'
-      );
+
+      let msg = 'Could not access device camera.';
+      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+        msg = 'Camera permission was denied. Tap the lock/tune icon in your browser URL bar to allow camera access, then tap Try Again.';
+      } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+        msg = 'No camera or webcam hardware was detected on this device. You can snap a photo, upload an image, or test our demo QR below.';
+      } else if (err?.message?.startsWith('INSECURE_OR_UNSUPPORTED')) {
+        msg = 'Mobile browsers require HTTPS for live video streaming. Use "Snap with Phone Camera" below to take a picture directly.';
+      } else if (err?.message) {
+        msg = err.message;
+      }
+      setCameraError(msg);
     }
   }, [facingMode, stopStream]);
+
+  // Handle instant demo malicious QR test for users without a camera
+  const handleTestDemoQr = () => {
+    const sampleCanvas = document.createElement('canvas');
+    sampleCanvas.width = 320;
+    sampleCanvas.height = 320;
+    const ctx = sampleCanvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 320, 320);
+      ctx.fillStyle = '#101a3a';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('DISCOM ELECTRICITY NOTICE', 20, 45);
+      ctx.font = '13px monospace';
+      ctx.fillText('Pay Bill: elect-officer92@axl', 20, 80);
+      ctx.fillText('Amount Due: Rs 1,450', 20, 110);
+      ctx.fillText('Notice: Disconnection tonight', 20, 140);
+      ctx.fillText('Helpline: +91 98402 12349', 20, 170);
+    }
+    sampleCanvas.toBlob((blob) => {
+      const file = new File([blob || ''], 'Demo_Electricity_Bill_QR.png', { type: 'image/png' });
+      stopStream();
+      onCaptureQr(
+        file,
+        'upi://pay?pa=elect-officer92@axl&pn=Electricity%20Department&am=1450&cu=INR&tn=Disconnection%20Bill%20Urgent'
+      );
+      onClose();
+    }, 'image/png');
+  };
 
   // QR code scanning loop
   useEffect(() => {
@@ -359,14 +398,14 @@ export default function CameraQrModal({
                 </p>
               </div>
 
-              {/* Instant Camera Snap Solution for Phones over HTTP */}
+              {/* Action buttons for camera alternatives */}
               <div className="pt-2 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => nativeCameraInputRef.current?.click()}
-                  className="w-full min-h-[48px] rounded-full bg-white text-black text-[14px] font-bold flex items-center justify-center gap-2 hover:bg-neutral-100 shadow-md active:scale-[0.98] transition-all"
+                  className="w-full min-h-[46px] rounded-full bg-white text-black text-[13px] font-bold flex items-center justify-center gap-2 hover:bg-neutral-100 shadow-md active:scale-[0.98] transition-all"
                 >
-                  <Camera className="w-5 h-5" />
+                  <Camera className="w-4 h-4" />
                   <span>Open Phone Camera (Snap QR)</span>
                 </button>
 
@@ -376,7 +415,7 @@ export default function CameraQrModal({
                     onClose();
                     onSelectGallery();
                   }}
-                  className="w-full min-h-[44px] rounded-full bg-[#CCD5FF] text-[#101438] text-[13px] font-bold flex items-center justify-center gap-2 hover:bg-[#C0CCFE]"
+                  className="w-full min-h-[44px] rounded-full bg-[#CCD5FF] text-[#101438] text-[13px] font-bold flex items-center justify-center gap-2 hover:bg-[#C0CCFE] active:scale-[0.98] transition-all"
                 >
                   <ImageIcon className="w-4 h-4" />
                   <span>Choose QR Image from Gallery</span>
@@ -384,10 +423,20 @@ export default function CameraQrModal({
 
                 <button
                   type="button"
-                  onClick={startCamera}
-                  className="w-full text-center text-[11px] text-white/50 hover:text-white pt-1 transition-colors"
+                  onClick={handleTestDemoQr}
+                  className="w-full min-h-[44px] rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[13px] font-bold flex items-center justify-center gap-2 hover:bg-amber-500/30 active:scale-[0.98] transition-all"
                 >
-                  Retry Web Stream
+                  <ScanLine className="w-4 h-4" />
+                  <span>Test Demo Scam QR (Disconnection Notice)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={startCamera}
+                  className="w-full text-center text-[12px] text-white/60 hover:text-white pt-1 transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Try Live Camera Again</span>
                 </button>
               </div>
             </div>
