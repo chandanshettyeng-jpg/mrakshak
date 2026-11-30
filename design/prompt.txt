@@ -1,0 +1,9 @@
+Turn these exported Stitch screens into a working, mobile-first React web app called "Mrakshak" (centered in a sleek mobile frame on desktop).
+Wire up the Google Gemini API securely on the backend (using environment variables) with a 2-stage AI pipeline:
+1. Stage 1 (Headline Triage - gemini-3.5-flash-lite): When a new SMS arrives, instantly scan the Sender ID and first line to tag it as Safe (Green), Caution (Amber), or High Risk (Red).
+2. Stage 2 (Deep Awareness - gemini-4-hydrogen with Structured JSON): When tapping any message in the Inbox, open the Threat Analysis screen showing Risk Level, exact scam indicators/red flags, a simple explanation, and Safe Next Steps. Include an English | Kannada | Hindi language toggle that translates the AI explanation on demand.
+Key Interactive Features:
+- Add a "+ Simulate SMS" button in the Inbox that opens a quick modal with 1-click dummy Indian financial scams (Fake SBI KYC, UPI Refund Trap, Fake Delivery Link, Genuine Bank Alert) plus a custom SMS input so incoming messages appear live and trigger Stage 1 scanning.
+- Make the Home/Quick Scanner screen functional: users can paste suspicious text OR upload a screenshot of a shady chat/UPI request for instant Gemini multimodal analysis.
+- Persist simulated messages and scan counts in LocalStorage so data stays saved on refresh.
+- Change any "Scam Detected" text to "High Risk Indicators Detected" and display a subtle disclaimer: "AI-assisted awareness tool — not guaranteed fraud detection." Use 100% dummy sample data only. You can hotlink images from the html
